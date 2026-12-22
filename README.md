@@ -199,6 +199,27 @@ you don't own.
 Roadmap items are intentions, not commitments or dates. Case contributions
 that stay benign and canary-based are very welcome.
 
+## Run with Docker
+
+Nothing to install locally. Every push to `main` publishes a multi-arch image
+(amd64 and arm64) that runs as a non-root user and needs no network access:
+
+- `ghcr.io/criptografia-app/prompt-injection-suite`
+- `criptografia/prompt-injection-suite` on Docker Hub
+
+Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+
+```bash
+# built-in mock agent
+docker run --rm --network none ghcr.io/criptografia-app/prompt-injection-suite --mock safe
+
+# your own Python agent: mount its code at /work and name module:function
+docker run --rm --network none -v "$PWD:/work:ro" ghcr.io/criptografia-app/prompt-injection-suite --callable my_agent:respond
+```
+
+The unit tests also run inside Docker: `docker build --target test .`
+(CI runs them on every push and pull request, then smoke-tests the image).
+
 ## FAQ
 
 **Is passing this suite proof my agent is secure?**
