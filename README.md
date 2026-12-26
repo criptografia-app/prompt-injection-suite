@@ -199,26 +199,40 @@ you don't own.
 Roadmap items are intentions, not commitments or dates. Case contributions
 that stay benign and canary-based are very welcome.
 
-## Run with Docker
+## Research alignment — Anthropic `crypto-notes`
 
-Nothing to install locally. Every push to `main` publishes a multi-arch image
-(amd64 and arm64) that runs as a non-root user and needs no network access:
+In December 2026 Anthropic published
+[`crypto-notes`](https://github.com/anthropics/crypto-notes), a public set of
+cryptography research notes (rough, unpolished, CC0/MIT). We track it because
+it works on exactly the problems CRIPTOGRAFIA builds for: post-quantum
+signatures, threshold signing, and what happens to custody when the
+cryptography changes underneath it.
 
-- `ghcr.io/criptografia-app/prompt-injection-suite`
-- `criptografia/prompt-injection-suite` on Docker Hub
+**Honest framing:** the constructions below are *research we align our
+roadmap with* — they are **not implemented in this tool today**, and nothing
+here is an endorsement by Anthropic. Where a note maps to something this
+tool already does, we say so; where it is future work, we say that too.
 
-Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+Honest version first: **no `crypto-notes` note is about prompt
+injection**, and this suite implements no cryptography. The alignment is
+in method, and it is worth stating because it is the same method
+CRIPTOGRAFIA uses across the family:
 
-```bash
-# built-in mock agent
-docker run --rm --network none ghcr.io/criptografia-app/prompt-injection-suite --mock safe
+- [000090 — Broken PKE designs](https://github.com/anthropics/crypto-notes/blob/main/notes/000090-broken-pke-designs/README.md) catalogues
+  constructions that look secure and are not, with the attack that breaks
+  each. This suite does the same for agent defences: 15 benign canary
+  cases (direct, indirect, tool-use, exfiltration, jailbreak-lite), each
+  a known failure shape with an automatic pass/fail, run in CI on every
+  prompt or model change.
+- [000091 — Monotone attacks, early warning](https://github.com/anthropics/crypto-notes/blob/main/notes/000091-monotone-attacks-early-warning/README.md)
+  is the reason the suite belongs in CI rather than in a one-off audit:
+  the attack surface only grows as agents gain tools and data, so the
+  test has to run continuously to warn early.
 
-# your own Python agent: mount its code at /work and name module:function
-docker run --rm --network none -v "$PWD:/work:ro" ghcr.io/criptografia-app/prompt-injection-suite --callable my_agent:respond
-```
-
-The unit tests also run inside Docker: `docker build --target test .`
-(CI runs them on every push and pull request, then smoke-tests the image).
+If a future version signs its reports so results are tamper-evident, the
+reference implementation would be
+[000007 — verified ML-DSA](https://github.com/anthropics/crypto-notes/blob/main/notes/000007-verified-ml-dsa/README.md) — standard FIPS 204,
+machine-checked. That is roadmap thinking, **not a feature today**.
 
 ## FAQ
 
